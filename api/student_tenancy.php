@@ -8,18 +8,45 @@ function clean($value) {
     return trim(htmlspecialchars($value ?? ''));
 }
 
+function yesNoToInt($value) {
+    return $value === 'Yes' ? 1 : 0;
+}
+
+
+
+
+/*****-------New Recommended--- */
+
+/* ---------- NORMALIZE INPUT ---------- */
+
+$payment_completion  = isset($_POST['payment_completion']) && $_POST['payment_completion'] === 'Yes' ? 1 : 0;
+$agreement_completed = isset($_POST['agreement_completed']) && $_POST['agreement_completed'] === 'Yes' ? 1 : 0;
+
+// Ensure numeric for DECIMAL columns
+$balance = is_numeric($_POST['balance'] ?? null) ? (float) $_POST['balance'] : 0.00;
+
+// Ensure picture is a string
+$picturePath = $picturePath ?? '';
+
+
+
+
 /* ---------- REQUIRED FIELDS ---------- */
 $required = [
-    'first_name' => 'First name',
-    'last_name' => 'Last name',
-    'email' => 'Email',
-    'yearly_rent' => 'Yearly rent',
-    'completion_payment' => 'Completion payment',
-    'agreementCompleted' => 'Agreement status'
+    'first_name'           => 'First name',
+    'last_name'            => 'Last name',
+    'email'                => 'Email',
+    'phone'                => 'Phone',
+    'address'              => 'Address',
+    'university'           => 'University',
+    'study'                => 'Study',
+    'yearly_rent'          => 'Yearly rent',
+
 ];
 
+// Validation loop
 foreach ($required as $field => $label) {
-    if (empty($_POST[$field])) {
+    if (!isset($_POST[$field]) || $_POST[$field] === '') {
         echo json_encode([
             "status" => "error",
             "field"  => $field,
@@ -28,6 +55,7 @@ foreach ($required as $field => $label) {
         exit;
     }
 }
+
 
 /* ---------- FIELD VALIDATION ---------- */
 $email = clean($_POST['email']);
@@ -42,11 +70,7 @@ if (!is_numeric($rent)) {
     exit;
 }
 
-if (!empty($_POST['last_payment_date']) &&
-    !DateTime::createFromFormat('Y-m-d', $_POST['last_payment_date'])) {
-    echo json_encode(["status"=>"error","field"=>"last_payment_date","message"=>"Invalid date format"]);
-    exit;
-}
+
 
 /* ---------- FILE UPLOAD ---------- */
 $picturePath = null;
@@ -78,38 +102,120 @@ if (!empty($_FILES['picture']['name'])) {
     $picturePath = $fileName;
 }
 
+
+
+/**---------PAYMENT_DATE VALIDATION--------- */
+
+
+$payment_date = $_POST['payment_date'] ?? '';
+
+if (!DateTime::createFromFormat('Y-m-d', $payment_date)) {
+    echo json_encode([
+        "status" => "error",
+        "field" => "payment_date",
+        "message" => "Invalid payment date"
+    ]);
+    exit;
+}
+
+
+
+
 /* ---------- DATABASE INSERT STATEMENT---------- */
+$picturePath = $picturePath ?? '';
+
+
+/*********UPDATE LOGIC */
+
+/********* UPDATE / INSERT LOGIC *********/
+
 try {
 
-    $stmt = $pdo->prepare("
-        INSERT INTO student_tenancy
-        (first_name,last_name,email,phone,address,university_name,course_of_study,
-        yearly_rent,completed_payment,outstanding_balance,payment_date,picture,agreement_completed)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
-    ");
+    $id = $_POST['id'] ?? null;
 
-    $stmt->execute([
-        clean($_POST['first_name']),
-        clean($_POST['last_name']),
-        $email,
-        clean($_POST['phone'] ?? null),
-        clean($_POST['address'] ?? null),
-        clean($_POST['university_name'] ?? null),
-        clean($_POST['course_of_study'] ?? null),
-        $rent,
-        clean($_POST['completion_payment']),
-        clean($_POST['outstanding_balance'] ?? null),
-        clean($_POST['last_payment_date'] ?? null),
-        $picturePath,
-        clean($_POST['agreementCompleted'])
-    ]);
+    if ($id) {
+        // UPDATE
+        $stmt = $pdo->prepare("
+            UPDATE student_tenancy SET
+                first_name = ?,
+                last_name = ?,
+                email = ?,
+                phone = ?,
+                address = ?,
+                university = ?,
+                study = ?,
+                yearly_rent = ?,
+                payment_completion = ?,
+                balance = ?,
+                payment_date = ?,
+                picture = COALESCE(?, picture),
+                agreement_completed = ?
+            WHERE id = ?
+        ");
 
-    echo json_encode(["status"=>"success","message"=>"Student added successfully"]);
+        $stmt->execute([
+            clean($_POST['first_name']),
+            clean($_POST['last_name']),
+            $email,
+            clean($_POST['phone']),
+            clean($_POST['address']),
+            clean($_POST['university']),
+            clean($_POST['study']),
+            $rent,
+            $payment_completion,
+            $balance,
+            $payment_date,
+            $picturePath,
+            $agreement_completed,
+            $id
+        ]);
+
+        echo json_encode([
+            "status" => "success",
+            "message" => "Student updated successfully"
+        ]);
+
+    } else {
+        // INSERT (existing code)
+
+        $stmt = $pdo->prepare("
+            INSERT INTO student_tenancy
+            (first_name,last_name,email,phone,address,university,study,
+             yearly_rent,payment_completion,balance,payment_date,picture,agreement_completed)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+        ");
+
+        $stmt->execute([
+            clean($_POST['first_name']),
+            clean($_POST['last_name']),
+            $email,
+            clean($_POST['phone']),
+            clean($_POST['address']),
+            clean($_POST['university']),
+            clean($_POST['study']),
+            $rent,
+            $payment_completion,
+            $balance,
+            $payment_date,
+            $picturePath,
+            $agreement_completed
+        ]);
+
+        echo json_encode([
+            "status" => "success",
+            "message" => "Student added successfully"
+        ]);
+    }
 
 } catch (PDOException $e) {
     echo json_encode([
         "status" => "error",
-        "message"=> "Database error"
-        // Log $e->getMessage() internally, never expose it
+        "message" => $e->getMessage() // OK for debugging; hide later
     ]);
 }
+
+            
+        
+
+
+    

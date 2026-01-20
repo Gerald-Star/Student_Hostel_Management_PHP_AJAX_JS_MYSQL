@@ -1,12 +1,14 @@
 <?php
 
 /***
+ * config/database.php
 ✔ PDO
 ✔ Exceptions
 ✔ Secure
 ✔ 
  */
 
+// config/config.php<?php
 $host = 'localhost';
 $db   = 'hostel_residents';
 $user = 'root';
@@ -23,8 +25,9 @@ $options = [
 
 try {
     $pdo = new PDO($dsn, $user, $pass, $options);
+    return $pdo; // ✅ THIS IS THE KEY LINE
 } catch (PDOException $e) {
-    http_response_code(500);
-    echo json_encode(["status"=>"error","message"=>"Database connection failed"]);
-    exit;
+    die("Database connection failed: " . $e->getMessage());
 }
+
+?>

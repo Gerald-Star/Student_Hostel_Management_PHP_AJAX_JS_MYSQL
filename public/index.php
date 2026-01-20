@@ -26,6 +26,29 @@
   </div>
 
 
+
+
+  <!-- View Student Modal -->
+  <div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="viewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="viewModalLabel">Student Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <table class="table table-bordered">
+            <tbody id="modalBodyContent">
+              <!-- Filled dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
   <!-- Modal -->
   <div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -44,13 +67,14 @@
 
             <div class="col-md-6">
               <label class="form-label">First Name</label>
-              <input type="text" id="fname" name="first_name" class="form-control" placeholder="First name" required>
+              <input type="text" id="first_name" name="first_name" class="form-control" placeholder="First name"
+                required>
               <div class="invalid-feedback">First name is required</div>
             </div>
 
             <div class="col-md-6">
               <label class="form-label">Last Name</label>
-              <input type="text" id="lname" name="last_name" class="form-control" placeholder="Last name" required>
+              <input type="text" id="last_name" name="last_name" class="form-control" placeholder="Last name" required>
               <div class="invalid-feedback">First name is required</div>
             </div>
 
@@ -67,33 +91,32 @@
 
             <div class="col-12">
               <label class="form-label">Address</label>
-              <textarea name="address" id="address" class="form-control" required></textarea>
+              <textarea name="address" id="address" name="address" class="form-control" required></textarea>
             </div>
 
             <div class="col-md-6">
-              <label class="form-label">University Name</label>
-              <input type="text" id="university" name="university_name" class="form-control"
-                placeholder="University Name" required>
+              <label class="form-label">University</label>
+              <input type="text" id="university" name="university" class="form-control" placeholder="University Name"
+                required>
               <div class="invalid-feedback">University name is required</div>
             </div>
 
             <div class="col-md-6">
-              <label class="form-label">Course of Study</label>
-              <input type="text" id="study" name="course_of_study" class="form-control" placeholder="Course of Study"
-                required>
+              <label class="form-label">Study</label>
+              <input type="text" id="study" name="study" class="form-control" placeholder="Course of Study" required>
               <div class="invalid-feedback">Course of study is required</div>
             </div>
 
             <div class="col-md-4">
               <label class="form-label">Yearly Rent (€)</label>
-              <input type="number" id="rent" step="0.01" name="yearly_rent" class="form-control"
+              <input type="number" id="yearly_rent" step="0.01" name="yearly_rent" class="form-control"
                 placeholder="Yearly Rent" required>
               <div class="invalid-feedback">Yearly rent is required</div>
             </div>
 
             <div class="col-md-4">
-              <label class="form-label">Completion Payment</label>
-              <select name="completion_payment" id="payment" class="form-select" required>
+              <label class="form-label">Payment Completion</label>
+              <select name="payment_completion" id="payment_completion" class="form-select" required>
                 <option value="">Select</option>
                 <option value="Yes">Yes</option>
                 <option value="No">No</option>
@@ -101,32 +124,41 @@
             </div>
 
             <div class="col-md-4">
-              <label class="form-label">Outstanding Balance (€)</label>
-              <input type="number" step="0.01" id="balance" name="outstanding_balance" class="form-control"
+              <label class="form-label">Balance (€)</label>
+              <input type="number" step="0.01" id="balance" name="balance" class="form-control"
                 placeholder="Outstanding Balance (€)" required>
             </div>
 
             <div class="col-md-6">
-              <label class="form-label">Last Payment Date</label>
-              <input type="date" name="last_payment_date" id="lastpaymentdate" class="form-control"
+              <label class="form-label">Payment Date</label>
+              <input type="date" name="payment_date" id="payment_date" class="form-control"
                 placeholder="Last Payment Date" required>
             </div>
 
 
             <div class="col-md-4">
               <label class="form-label">Agreement Completed</label>
-              <select name="agreementCompleted" id="agreementCompleted" class="form-select" required>
+              <select name="agreement_completed" id="agreement_completed" class="form-select" required>
                 <option value="">Select</option>
                 <option value="Yes">Yes</option>
                 <option value="No">No</option>
               </select>
             </div>
 
+            <!-- Image Upload-->
+
             <div class="col-md-6">
               <label class="form-label">Student Picture</label>
               <input type="file" name="picture" id="picture" class="form-control" accept="image/*" required>
+
+
+              <!-- Image Preview -->
+              <div class="mt-2">
+                <img id="imagePreview" src="" alt="Preview" class="img-thumbnail d-none" style="max-height: 150px;">
+              </div>
             </div>
 
+            <!-- Submit button -->
             <div class="col-12">
               <button type="submit" class="btn btn-success w-100">Submit</button>
             </div>
@@ -149,15 +181,47 @@
     <button type="button" class="btn btn-success text-uppercase" data-bs-toggle="modal" data-bs-target="#formModal">
       Add students
     </button>
-
-
   </div>
 
 
+  <div class="container-fluid mt-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0">Saved Students</h5>
+      </div>
 
+      <div class="card-body p-0">
+        <table class="table table-striped table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Photo</th>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>University</th>
+              <th>Study</th>
+              <th>Yearly Rent (€)</th>
+              <th>Payment Completion</th>
+              <th>Balance (€)</th>
+              <th>Payment Date</th>
+              <th>Agreement Completed</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
 
-
-
+          <tbody id="studentsTable">
+            <tr>
+              <td colspan="9" class="text-center text-muted py-4">
+                No students found
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
 
 
@@ -183,7 +247,10 @@
 
 ----->
 
+
+
   <script>
+  /****Picture Image Preview */
   $('#studentForm').on('submit', function(e) {
     e.preventDefault();
 
@@ -225,15 +292,191 @@
       }
     });
   });
+
+
+
+  /****Picture Image Preview */
+
+
+  document.getElementById('picture').addEventListener('change', function() {
+    const file = this.files[0];
+    const preview = document.getElementById('imagePreview');
+
+    if (!file) {
+      preview.classList.add('d-none');
+      preview.src = '';
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+      preview.src = e.target.result;
+      preview.classList.remove('d-none');
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+
+
+  /******
+   * loadStudents() fetches your data from student_fetch.php.
+   * ** */
+  function loadStudents() {
+    $.get('../api/student_fetch.php', function(data) {
+      let rows = '';
+
+      if (!data.length) {
+        rows = `
+        <tr>
+          <td colspan="9" class="text-center text-muted py-4">
+            No students found
+          </td>
+        </tr>`;
+      } else {
+        data.forEach((s, i) => {
+          rows += `
+          <tr>
+            <td>${i + 1}</td>
+            <td>
+              ${s.picture
+                ? `<img src="../uploads/students/${s.picture}" class="rounded" height="40">`
+                : '<span class="text-muted">N/A</span>'}
+            </td>
+            <td>${s.first_name} ${s.last_name}</td>
+            <td>${s.phone}</td>
+            <td>${s.email}</td>
+            <td>${s.university ?? '-'}</td>
+            <td>${s.study}</td>
+            <td>${s.yearly_rent}</td>
+            <td>${s.payment_completion}</td>
+            <td>${s.balance ?? 0}</td>
+            <td>${s.payment_date}</td>
+            <td>${s.agreement_completed}</td>
+            <td>
+              <span class="badge bg-${s.agreement_completed === 'Yes' ? 'success' : 'secondary'}">
+                ${s.agreement_completed}
+              </span>
+            </td>
+            
+            <td>
+              <button class="btn btn-sm btn-outline-primary view-btn"
+              data-student='${JSON.stringify(s)}'
+              data-bs-toggle="modal" data-bs-target="#viewModal"
+              >View</button>     
+            
+            </td>
+
+            <td>
+            <a href="../pages/edit_student.php?id=${s.id}" class="btn btn-sm btn-outline-warning ms-1">
+               Edit
+            </a>
+
+            
+            </td>
+
+          </tr>`;
+        });
+      }
+
+      $('#studentsTable').html(rows);
+    });
+  }
+
+  // Load on page load
+  $(document).ready(loadStudents);
+
+  // Reload after successful submit
+  // Add this inside your success block:
+  loadStudents();
+
+
+
+
+  // Delegated click handler for dynamic buttons
+  /****JavaScript to populate the modal
+   ****
+   * 
+   * ****/
+  $(document).on('click', '.view-btn', function() {
+    const s = $(this).data('student'); // student object
+    let modalContent = '';
+
+    // Only include important fields
+    const fields = [{
+        key: 'picture',
+        label: 'Photo'
+      },
+      {
+        key: 'first_name',
+        label: 'First Name'
+      },
+      {
+        key: 'last_name',
+        label: 'Last Name'
+      },
+      {
+        key: 'phone',
+        label: 'Phone'
+      },
+      {
+        key: 'email',
+        label: 'Email'
+      },
+      {
+        key: 'university',
+        label: 'University'
+      },
+      {
+        key: 'study',
+        label: 'Course of Study'
+      },
+      {
+        key: 'yearly_rent',
+        label: 'Yearly Rent (€)'
+      },
+      {
+        key: 'payment_completion',
+        label: 'Payment Completion'
+      },
+      {
+        key: 'balance',
+        label: 'Balance (€)'
+      },
+      {
+        key: 'payment_date',
+        label: 'Payment Date'
+      },
+      {
+        key: 'agreement_completed',
+        label: 'Agreement Completed'
+      }
+    ];
+
+    fields.forEach(f => {
+      let value = s[f.key] ?? '';
+
+      // Convert 0/1 or Yes/No fields to Yes/No
+      if (f.key === 'payment_completion' || f.key === 'agreement_completed') {
+        value = value == 1 || value === 'Yes' ? 'Yes' : 'No';
+      }
+
+      // Show picture as image
+      if (f.key === 'picture' && value) {
+        value = `<img src="../uploads/students/${value}" class="img-fluid" style="max-height:100px;">`;
+      }
+
+      modalContent += `
+  <tr>
+    <th>${f.label}</th>
+    <td>${value}</td>
+  </tr>`;
+    });
+
+    $('#modalBodyContent').html(modalContent);
+  });
   </script>
-
-
-
-
-
-
-
-
 </body>
 
 </html>
