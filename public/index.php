@@ -1,3 +1,13 @@
+<?php if (isset($_GET['updated'])): ?>
+<div class="alert alert-success text-center">
+  Student updated successfully
+</div>
+<?php endif; ?>
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 

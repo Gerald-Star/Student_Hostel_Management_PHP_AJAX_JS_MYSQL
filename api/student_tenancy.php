@@ -12,9 +12,6 @@ function yesNoToInt($value) {
     return $value === 'Yes' ? 1 : 0;
 }
 
-
-
-
 /*****-------New Recommended--- */
 
 /* ---------- NORMALIZE INPUT ---------- */
@@ -29,18 +26,16 @@ $balance = is_numeric($_POST['balance'] ?? null) ? (float) $_POST['balance'] : 0
 $picturePath = $picturePath ?? '';
 
 
-
-
 /* ---------- REQUIRED FIELDS ---------- */
 $required = [
-    'first_name'           => 'First name',
-    'last_name'            => 'Last name',
-    'email'                => 'Email',
-    'phone'                => 'Phone',
-    'address'              => 'Address',
-    'university'           => 'University',
-    'study'                => 'Study',
-    'yearly_rent'          => 'Yearly rent',
+    'first_name'  => 'First name',
+    'last_name'   => 'Last name',
+    'email'       => 'Email',
+    'phone'       => 'Phone',
+    'address'     => 'Address',
+    'university'  => 'University',
+    'study'       => 'Study',
+    'yearly_rent' => 'Yearly rent',
 
 ];
 
@@ -60,13 +55,21 @@ foreach ($required as $field => $label) {
 /* ---------- FIELD VALIDATION ---------- */
 $email = clean($_POST['email']);
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    echo json_encode(["status"=>"error","field"=>"email","message"=>"Invalid email"]);
+    echo json_encode([
+        "status"=>"error",
+        "field"=>"email",
+        "message"=>"Invalid email"
+    ]);
     exit;
 }
 
 $rent = clean($_POST['yearly_rent']);
 if (!is_numeric($rent)) {
-    echo json_encode(["status"=>"error","field"=>"yearly_rent","message"=>"Rent must be numeric"]);
+    echo json_encode([
+        "status"=>"error",
+        "field"=>"yearly_rent",
+        "message"=>"Rent must be numeric"
+    ]);
     exit;
 }
 
@@ -119,63 +122,11 @@ if (!DateTime::createFromFormat('Y-m-d', $payment_date)) {
 }
 
 
-
-
 /* ---------- DATABASE INSERT STATEMENT---------- */
 $picturePath = $picturePath ?? '';
 
-
-/*********UPDATE LOGIC */
-
-/********* UPDATE / INSERT LOGIC *********/
-
-try {
-
-    $id = $_POST['id'] ?? null;
-
-    if ($id) {
-        // UPDATE
-        $stmt = $pdo->prepare("
-            UPDATE student_tenancy SET
-                first_name = ?,
-                last_name = ?,
-                email = ?,
-                phone = ?,
-                address = ?,
-                university = ?,
-                study = ?,
-                yearly_rent = ?,
-                payment_completion = ?,
-                balance = ?,
-                payment_date = ?,
-                picture = COALESCE(?, picture),
-                agreement_completed = ?
-            WHERE id = ?
-        ");
-
-        $stmt->execute([
-            clean($_POST['first_name']),
-            clean($_POST['last_name']),
-            $email,
-            clean($_POST['phone']),
-            clean($_POST['address']),
-            clean($_POST['university']),
-            clean($_POST['study']),
-            $rent,
-            $payment_completion,
-            $balance,
-            $payment_date,
-            $picturePath,
-            $agreement_completed,
-            $id
-        ]);
-
-        echo json_encode([
-            "status" => "success",
-            "message" => "Student updated successfully"
-        ]);
-
-    } else {
+/*********  INSERT LOGIC *********/
+    try {
         // INSERT (existing code)
 
         $stmt = $pdo->prepare("
@@ -205,7 +156,7 @@ try {
             "status" => "success",
             "message" => "Student added successfully"
         ]);
-    }
+    
 
 } catch (PDOException $e) {
     echo json_encode([

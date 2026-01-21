@@ -1,6 +1,5 @@
 <?php
 // edit_student.php
-//require __DIR__ . '/../config/database.php';
  // include your database connection
 
 
@@ -124,7 +123,7 @@ if (!$student) {
               </div>
 
               <button type="submit" class="btn btn-primary">Update Student</button>
-              <a href="students_list.php" class="btn btn-secondary ms-2">Cancel</a>
+              <a href="/STUDENT_HOSTEL_MANAGEMENT/public/index.php" class="btn btn-secondary ms-2">Cancel</a>
             </form>
           </div>
         </div>
