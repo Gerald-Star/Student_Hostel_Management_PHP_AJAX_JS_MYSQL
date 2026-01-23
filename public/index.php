@@ -1,3 +1,13 @@
+<?php
+
+require_once __DIR__ . '/../init.php';   // MUST BE FIRST
+requireLogin();                          // NOW EXISTS
+
+require_once __DIR__ . '/../layout/header.php';
+require_once __DIR__ . '/../layout/carousel.php';
+?>
+
+
 <?php if (isset($_GET['updated'])): ?>
 <div class="alert alert-success text-center">
   Student updated successfully
@@ -20,7 +30,7 @@
     integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
 </head>
 
-<body>
+<body style="padding: 0; margin:0;">
 
 
   <!-- Bootstrap Toast -->
@@ -185,8 +195,8 @@
     </div>
   </div>
 
-  <div class="container my-5">
-    <h1 class="text-center text-success">Student Hostel Tenancy</h1>
+  <div class="container my-2">
+    <!----<h1 class="text-center text-success">Student Hostel Tenancy</h1>--->
     <!-- Button trigger modal -->
     <button type="button" class="btn btn-success text-uppercase" data-bs-toggle="modal" data-bs-target="#formModal">
       Add students
@@ -234,21 +244,6 @@
   </div>
 
 
-
-
-  <!--- Jquery, Bootstrap JS and Popper----->
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
-    integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
-    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
-  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
-    integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous">
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js"
-    integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous">
-  </script>
-
   <!------
   AJAX
   FormData
@@ -258,54 +253,75 @@
 ----->
 
 
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js"
+    integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous">
+  </script>
+  <!--- Jquery, Bootstrap JS and Popper----->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+    integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+    integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous">
+  </script>
+
+
 
   <script>
   /****Picture Image Preview */
+
+
   $('#studentForm').on('submit', function(e) {
     e.preventDefault();
 
     const form = this;
     form.classList.add('was-validated');
-
-    if (!form.checkValidity()) {
-      return;
-    }
-
-    let formData = new FormData(form);
+    if (!form.checkValidity()) return;
 
     $.ajax({
-      url: '../api/student_tenancy.php', // ✅ FIXED
+      url: '../api/student_tenancy.php',
       type: 'POST',
-      data: formData,
+      data: new FormData(form),
       contentType: false,
       processData: false,
       dataType: 'json',
-      success: function(res) {
 
+      success: function(res) {
         $('#toastMessage').text(res.message);
 
-        let toastEl = document.getElementById('responseToast');
-        toastEl.className =
-          'toast text-bg-' + (res.status === 'success' ? 'success' : 'danger');
-
-        new bootstrap.Toast(toastEl).show();
+        const toast = new bootstrap.Toast(document.getElementById('responseToast'));
+        toast.show();
 
         if (res.status === 'success') {
           form.reset();
           form.classList.remove('was-validated');
 
-          // ✅ Bootstrap 5 modal close
+          /* SAFE MODAL CLOSE */
           const modalEl = document.getElementById('formModal');
-          const modal = bootstrap.Modal.getInstance(modalEl);
+          const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
           modal.hide();
+
+          /* REMOVE BACKDROP & BODY LOCK (IMPORTANT) */
+          setTimeout(() => {
+            $('.modal-backdrop').remove();
+            $('body').removeClass('modal-open').css('overflow', '');
+          }, 300);
+
+          /* REFRESH TABLE */
+          loadStudents();
         }
+      },
+
+      error: function() {
+        alert('Something went wrong. Check console.');
       }
     });
   });
 
 
 
-  /****Picture Image Preview */
+  /*****Event Listener** */
 
 
   document.getElementById('picture').addEventListener('change', function() {
@@ -327,7 +343,6 @@
 
     reader.readAsDataURL(file);
   });
-
 
 
   /******
@@ -392,23 +407,23 @@
 
       $('#studentsTable').html(rows);
     });
+
   }
 
   // Load on page load
-  $(document).ready(loadStudents);
 
-  // Reload after successful submit
+  /* ================================
+   INITIAL PAGE LOAD
+================================ */
+  $(document).ready(function() {
+    loadStudents();
+  });
+
+
+
   // Add this inside your success block:
-  loadStudents();
 
 
-
-
-  // Delegated click handler for dynamic buttons
-  /****JavaScript to populate the modal
-   ****
-   * 
-   * ****/
   $(document).on('click', '.view-btn', function() {
     const s = $(this).data('student'); // student object
     let modalContent = '';
@@ -426,6 +441,7 @@
         key: 'last_name',
         label: 'Last Name'
       },
+
       {
         key: 'phone',
         label: 'Phone'
@@ -487,6 +503,10 @@
     $('#modalBodyContent').html(modalContent);
   });
   </script>
+
+
+
+
 </body>
 
 </html>

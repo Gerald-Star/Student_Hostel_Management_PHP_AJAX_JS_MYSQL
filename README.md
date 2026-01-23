@@ -509,6 +509,81 @@ try {
 
             
         
+        <!-----
+<div class="row justify-content-center min-vh-100 align-items-center">
+  <div class="col-md-5">
+    <div class="card shadow p-4">
+      <h3 class="text-center mb-4">Login</h3>
+
+      <?php if ($error): ?>
+      <div class="alert alert-danger"><?= $error ?></div>
+      <?php endif; ?>
+
+      <form method="post">
+        <input type="email" name="email" class="form-control mb-3" placeholder="Email" required>
+        <input type="password" name="password" class="form-control mb-3" placeholder="Password" required>
+        <button class="btn btn-success w-100">Login</button>
+      </form>
+    </div>
+  </div>
+</div>
+</div>
+
+--->
+
+
+
+
+
+$('#studentForm').on('submit', function(e) {
+    e.preventDefault();
+
+    const form = this;
+    form.classList.add('was-validated');
+
+    if (!form.checkValidity()) {
+      return;
+    }
+
+    let formData = new FormData(form);
+
+    $.ajax({
+      url: '../api/student_tenancy.php', // ✅ FIXED
+      type: 'POST',
+      data: formData,
+      contentType: false,
+      processData: false,
+      dataType: 'json',
+
+      success: function(res) {
+
+        $('#toastMessage').text(res.message);
+
+        let toastEl = document.getElementById('responseToast');
+        toastEl.className =
+          'toast text-bg-' + (res.status === 'success' ? 'success' : 'danger');
+
+        new bootstrap.Toast(toastEl).show();
+
+        if (res.status === 'success') {
+          form.reset();
+          form.classList.remove('was-validated');
+
+          // ✅ Bootstrap 5 modal close
+          const modalEl = document.getElementById('formModal');
+          const modal = bootstrap.Modal.getInstance(modalEl);
+          modal.hide();
+
+
+          //THE KEY FIX
+          loadStudents();
+        }
+      }
+    });
+  });
+
+
+
 
 
     
